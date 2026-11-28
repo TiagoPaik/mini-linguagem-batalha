@@ -1,0 +1,6 @@
+atributo vida = 100;
+atributo ataque = 15
+
+combate (vida > 0) {
+  vida = vida - ataque;
+}

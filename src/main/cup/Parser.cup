@@ -1,0 +1,83 @@
+package batalha;
+import java_cup.runtime.*;
+
+parser code {:
+    public boolean temErro = false;
+
+    public void syntax_error(Symbol s) {
+        temErro = true;
+        System.out.println("Erro sintatico: token inesperado '" + s.value
+            + "' (linha " + s.left + ", coluna " + s.right + ")");
+    }
+
+    public void unrecovered_syntax_error(Symbol s) {
+    }
+:}
+
+terminal ATRIBUTO, SELO, TESTE, COMBATE, SUCESSO, FALHA, E;
+terminal ABRE_CHAVE, FECHA_CHAVE, ABRE_PAR, FECHA_PAR, PONTO_VIRGULA;
+terminal IGUAL, ATRIB, MAIS, MENOS, MULT, MAIOR, MENOR;
+terminal String NUM, ID;
+
+non terminal No programa, lista, comando, declaracao, atribuicao, teste, combate, bloco, tipo, expr;
+
+precedence left E;
+precedence nonassoc MAIOR, MENOR, IGUAL;
+precedence left MAIS, MENOS;
+precedence left MULT;
+
+start with programa;
+
+programa ::= lista:l
+    {: RESULT = new No("programa", l); :}
+    ;
+
+lista ::= lista:l comando:c
+    {: l.filhos.add(c); RESULT = l; :}
+    | comando:c
+    {: RESULT = new No("comandos", c); :}
+    ;
+
+comando ::= declaracao:d {: RESULT = d; :}
+    | atribuicao:a {: RESULT = a; :}
+    | teste:t {: RESULT = t; :}
+    | combate:c {: RESULT = c; :}
+    ;
+
+declaracao ::= tipo:t ID:id ATRIB expr:e PONTO_VIRGULA
+    {: RESULT = new No("declaracao", t, new No("id", id, idleft, idright), e); :}
+    ;
+
+tipo ::= ATRIBUTO {: RESULT = new No("tipo", "atributo", 0, 0); :}
+    | SELO {: RESULT = new No("tipo", "selo", 0, 0); :}
+    ;
+
+atribuicao ::= ID:id ATRIB expr:e PONTO_VIRGULA
+    {: RESULT = new No("atribuicao", new No("id", id, idleft, idright), e); :}
+    ;
+
+teste ::= TESTE:t ABRE_PAR expr:e FECHA_PAR bloco:b
+    {: RESULT = new No("teste", e, b).pos(tleft, tright); :}
+    ;
+
+combate ::= COMBATE:c ABRE_PAR expr:e FECHA_PAR bloco:b
+    {: RESULT = new No("combate", e, b).pos(cleft, cright); :}
+    ;
+
+bloco ::= ABRE_CHAVE lista:l FECHA_CHAVE
+    {: RESULT = new No("bloco", l); :}
+    ;
+
+expr ::= expr:a E:o expr:b {: RESULT = new No("e", a, b).pos(oleft, oright); :}
+    | expr:a MAIOR:o expr:b {: RESULT = new No(">", a, b).pos(oleft, oright); :}
+    | expr:a MENOR:o expr:b {: RESULT = new No("<", a, b).pos(oleft, oright); :}
+    | expr:a IGUAL:o expr:b {: RESULT = new No("==", a, b).pos(oleft, oright); :}
+    | expr:a MAIS:o expr:b {: RESULT = new No("+", a, b).pos(oleft, oright); :}
+    | expr:a MENOS:o expr:b {: RESULT = new No("-", a, b).pos(oleft, oright); :}
+    | expr:a MULT:o expr:b {: RESULT = new No("*", a, b).pos(oleft, oright); :}
+    | ABRE_PAR expr:e FECHA_PAR {: RESULT = e; :}
+    | NUM:n {: RESULT = new No("num", n, nleft, nright); :}
+    | ID:id {: RESULT = new No("id", id, idleft, idright); :}
+    | SUCESSO:s {: RESULT = new No("sucesso").pos(sleft, sright); :}
+    | FALHA:f {: RESULT = new No("falha").pos(fleft, fright); :}
+    ;

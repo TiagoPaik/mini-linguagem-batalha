@@ -1,0 +1,3 @@
+atributo vida = 100;
+atributo mana = 50 $;
+vida = vida - 10;

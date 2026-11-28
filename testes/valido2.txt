@@ -1,0 +1,15 @@
+atributo nivel = 1;
+atributo experiencia = 0;
+selo chefeDerrotado = falha;
+
+combate (nivel < 5 e chefeDerrotado == falha) {
+  experiencia = experiencia + 30;
+  teste (experiencia > 99) {
+    atributo bonus = nivel * 10;
+    nivel = nivel + 1;
+    experiencia = bonus;
+  }
+  teste (nivel == 5) {
+    chefeDerrotado = sucesso;
+  }
+}

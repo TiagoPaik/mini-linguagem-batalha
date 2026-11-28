@@ -1,0 +1,11 @@
+atributo vida = 100;
+atributo vida = 50;
+selo vivo = 10;
+
+combate (vida) {
+  atributo dano = 5;
+  vida = vida - mana;
+}
+
+vida = dano + 1;
+vivo = vida > 0 e sucesso;

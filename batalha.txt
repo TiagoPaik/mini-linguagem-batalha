@@ -1,0 +1,12 @@
+atributo vida = 100;
+atributo ataque = 15;
+selo vivo = sucesso;
+
+// turno de combate
+combate (vivo) {
+  atributo dano = ataque * 2;
+  vida = vida - dano;
+  teste (vida < 1) {
+    vivo = falha;
+  }
+}

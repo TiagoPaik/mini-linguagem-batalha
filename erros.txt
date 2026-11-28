@@ -1,0 +1,11 @@
+inteiro vida = 100;
+inteiro vida = 50;
+logico vivo = 10;
+
+enquanto (vida) {
+  inteiro dano = 5;
+  vida = vida - mana;
+}
+
+vida = dano + 1;
+vivo = vida > 0 e verdadeiro;
